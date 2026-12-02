@@ -158,7 +158,7 @@ function draw() {
   const sx = (x) => x * s + state.ox, sy = (y) => y * s + state.oy;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   // district labels (reserve marker space first; district names win, then dodge)
-  const mr = s < 0.05 ? 9 : 13;
+  const mr = Object.keys(iconImg).length ? (s < 0.05 ? 15 : 20) : (s < 0.05 ? 9 : 13);
   if (state.layers.landmarks) for (const l of M.landmarks) used.push([sx(l.x) - mr, sy(l.y) - mr, sx(l.x) + mr, sy(l.y) + mr]);
   ctx.font = "700 " + Math.max(10, Math.min(15, 9 + s * 90)) + "px Orbitron, sans-serif";
   for (const d of M.districts) {
@@ -181,9 +181,10 @@ function draw() {
 
 // angular marker, or the owner's icon art when art/icons/<name>.png exists
 function marker(x, y, icon, col, r, glyph, obj, big) {
+  const s_ = state.s;
   const sel = (state.sel && state.sel.o === obj) || state.hover === obj;
   const im = iconImg[icon];
-  if (im && big) { const z = sel ? 44 : 36; ctx.shadowColor = col; ctx.shadowBlur = sel ? 16 : 8; ctx.drawImage(im, x - z / 2, y - z / 2, z, z); ctx.shadowBlur = 0; return; }
+  if (im && big) { const z = sel ? 44 : s_ < 0.05 ? 28 : 36; ctx.shadowColor = col; ctx.shadowBlur = sel ? 16 : 8; ctx.drawImage(im, x - z / 2, y - z / 2, z, z); ctx.shadowBlur = 0; return; }
   if (im) { const z = sel ? 26 : 20; ctx.drawImage(im, x - z / 2, y - z / 2, z, z); return; }
   const rr = sel ? r * 1.5 : r;
   ctx.save(); ctx.translate(x, y); ctx.shadowColor = col; ctx.shadowBlur = sel ? 18 : 9;
