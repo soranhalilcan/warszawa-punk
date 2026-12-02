@@ -1,0 +1,31 @@
+"""Landmarks: fallback coordinates (lon, lat) + OSM name used to verify them against OpenStreetMap."""
+
+# id, icon slot, osm names (any), fallback (lat, lon), pl name, en name, pl text, en text
+LANDMARKS = [
+    ("stare-miasto", "stare-miasto", ["Rynek Starego Miasta", "Stare Miasto"], (52.2497, 21.0122), "Stare Miasto (UNESCO)", "Old Town (UNESCO)",
+     "Historyczne centrum odbudowane po 1945 r.; od 1980 r. na Liście Światowego Dziedzictwa UNESCO.",
+     "Historic centre rebuilt after 1945; a UNESCO World Heritage Site since 1980."),
+    ("zamek", "zamek", ["Zamek Królewski w Warszawie"], (52.2478, 21.0147), "Zamek Królewski", "Royal Castle",
+     "Dawna rezydencja królów i sejmu; zniszczony w 1944 r., odbudowany w latach 1971-1984.",
+     "Former seat of kings and parliament; destroyed in 1944, rebuilt 1971-1984."),
+    ("lazienki", "lazienki", ["Łazienki Królewskie", "Pałac na Wyspie", "Pałac Łazienkowski"], (52.2150, 21.0356), "Łazienki Królewskie", "Royal Baths Park",
+     "Park i zespół pałacowy z XVIII w. z Pałacem na Wyspie.", "18th-century park and palace complex with the Palace on the Isle."),
+    ("wilanow", "wilanow", ["Pałac w Wilanowie", "Muzeum Pałacu Króla Jana III w Wilanowie"], (52.1651, 21.0900), "Pałac w Wilanowie", "Wilanów Palace",
+     "Barokowa rezydencja Jana III Sobieskiego z końca XVII w., otoczona ogrodami.", "Baroque residence of King John III Sobieski from the late 17th century, set in gardens."),
+    ("palac-kultury", "palac-kultury", ["Pałac Kultury i Nauki"], (52.2316, 21.0060), "Pałac Kultury i Nauki", "Palace of Culture and Science",
+     "Wieżowiec o wysokości 237 m, zbudowany w latach 1952-1955.", "A 237 m tower built in 1952-1955."),
+    ("stadion", "stadion", ["Stadion Narodowy", "PGE Narodowy"], (52.2394, 21.0457), "Stadion Narodowy", "National Stadium",
+     "Stadion otwarty w 2012 r. na Euro 2012; ok. 58 tys. miejsc.", "Opened in 2012 for Euro 2012; about 58,000 seats."),
+    ("muzeum-powstania", "muzeum-powstania", ["Muzeum Powstania Warszawskiego"], (52.2328, 20.9805), "Muzeum Powstania Warszawskiego", "Warsaw Rising Museum",
+     "Muzeum otwarte w 2004 r., poświęcone powstaniu z 1944 r.", "Museum opened in 2004, devoted to the 1944 Warsaw Rising."),
+    ("kopiec", "park", ["Kopiec Powstania Warszawskiego"], (52.1930, 21.0596), "Kopiec Powstania Warszawskiego", "Warsaw Rising Mound",
+     "Sztuczny kopiec usypany z gruzów zniszczonego miasta, upamiętniający powstańców.", "Artificial mound raised from the rubble of the destroyed city, commemorating the insurgents."),
+    ("syrenka", "syrenka", ["Pomnik Syreny", "Syrenka"], (52.2499, 21.0123), "Syrenka (Rynek Starego Miasta)", "Mermaid statue (Old Town Square)",
+     "Syrena to symbol Warszawy, widoczny w herbie miasta.", "The Mermaid is the symbol of Warsaw and appears in the city's coat of arms."),
+    ("kopernik", "place", ["Centrum Nauki Kopernik"], (52.2413, 21.0287), "Centrum Nauki Kopernik", "Copernicus Science Centre",
+     "Interaktywne centrum nauki nad Wisłą, otwarte w 2010 r.", "Interactive science centre on the Vistula, opened in 2010."),
+    ("polin", "place", ["Muzeum Historii Żydów Polskich Polin", "Muzeum Historii Żydów Polskich POLIN"], (52.2494, 20.9934), "Muzeum POLIN", "POLIN Museum",
+     "Muzeum historii Żydów polskich na terenie dawnego getta.", "Museum of the history of Polish Jews on the site of the former ghetto."),
+    ("cytadela", "place", ["Cytadela Warszawska"], (52.2705, 21.0003), "Cytadela Warszawska", "Warsaw Citadel",
+     "Twierdza z XIX w. na Żoliborzu, dziś park i muzeum.", "19th-century fortress in Żoliborz, now a park and museum."),
+]
