@@ -1,5 +1,6 @@
 // Warszawa // Mapa. Canvas 2D renderer over data built by the pipeline (web/data/map.json).
 const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const TXT = {
   pl: {
     subtitle: "Mapa danych otwartych", sources: "Źródła", lens: "Soczewka danych", layers: "Warstwy", find: "Szukaj", reset: "Całe miasto", menuBtn: "☰ Soczewka", grab: "",
@@ -287,7 +288,8 @@ function select(h, focus) {
 const keyOf = (h) => (h ? ({ district: "d", landmark: "l", place: "p", bridge: "b", metro: "m" }[h.t]) + "=" + encodeURIComponent(h.o.id || h.o.name) : "");
 function writeHash() { history.replaceState(null, "", keyOf(state.sel) ? "#" + keyOf(state.sel) : location.pathname); }
 function readHash() {
-  const m = decodeURIComponent(location.hash.slice(1)).match(/^([dlpbm])=(.+)$/); if (!m) return;
+  let h; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+  const m = h.match(/^([dlpbm])=(.+)$/); if (!m) return;
   const v = m[2], sets = { d: ["district", M.districts, (o) => o.name === v], l: ["landmark", M.landmarks, (o) => o.id === v], p: ["place", M.places, (o) => o.name === v], b: ["bridge", M.bridges, (o) => o.name === v], m: ["metro", M.metro, (o) => o.name === v] }[m[1]];
   const o = sets[1].find(sets[2]); if (o) select({ t: sets[0], o }, true);
 }
@@ -300,7 +302,7 @@ function buildUI() {
   const L = $("#layers"); L.innerHTML = "";
   const colors = { built: COL.m, parks: "#00ff96", water: "#3ca0ff", places: COL.c, landmarks: COL.y, bridges: COL.m, metro: COL.y };
   for (const k of Object.keys(state.layers)) {
-    const lb = document.createElement("label"); lb.innerHTML = `<input type="checkbox" checked data-k="${k}"><span class="sw" style="background:${colors[k]}"></span><span data-l="${k}"></span>`;
+    const lb = document.createElement("label"); lb.innerHTML = `<input type="checkbox" checked data-k="${k}"><span class="sw" style="background:${esc(colors[k])}"></span><span data-l="${k}"></span>`;
     lb.querySelector("input").onchange = (e) => { state.layers[k] = e.target.checked; dirty = true; }; L.appendChild(lb);
   }
   $("#q").oninput = search;
@@ -355,7 +357,7 @@ function showDetail() {
   $("#ro-sel").textContent = h ? "> " + (h.o.name || (lang === "pl" ? h.o.pl : h.o.en)).toUpperCase() : "";
   if (!h) { // city overview
     const b = M.bdl, yr = (o) => Object.keys(o.values).sort().pop();
-    const row = (o, d = 0, extra = "") => `<div class="k">${lang === "pl" ? o.pl : o.en} <small>(${yr(o)})</small></div><div class="v">${nf(o.values[yr(o)], d)} ${o.unit}${extra}</div>`;
+    const row = (o, d = 0, extra = "") => `<div class="k">${esc(lang === "pl" ? o.pl : o.en)} <small>(${esc(yr(o))})</small></div><div class="v">${nf(o.values[yr(o)], d)} ${esc(o.unit)}${extra}</div>`;
     D.innerHTML = `<div class="dh"><div class="ico">${iconHtml("district")}</div><div><div class="kind">${t.city}</div><h2>${t.cityTitle}</h2></div></div>
       <div class="big">${nf(b.population.values[yr(b.population)])}<small> ${t.units.pop}</small></div>
       <div class="rows">${row(b.density)}${row(b.wage, 0)}${row(b.unemployment, 1)}${row(b.postwork, 1)}${row(b.firms, 0)}
@@ -365,7 +367,7 @@ function showDetail() {
   }
   if (h.t === "district") {
     const d = h.o, c = M.city2021, hd = (a) => nf(a, 0);
-    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml("district")}</div><div><div class="kind">${t.district}</div><h2>${d.name}</h2></div></div>
+    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml("district")}</div><div><div class="kind">${t.district}</div><h2>${esc(d.name)}</h2></div></div>
       <div class="big">${nf(d.pop)}<small> ${t.units.pop}</small></div>
       <div class="rows">
       <div class="k">${k.area}</div><div class="v">${nf(d.area_km2, 1)} km²</div>
@@ -386,25 +388,25 @@ function showDetail() {
       <div class="note">${t.noteDist}</div>`;
   } else if (h.t === "place") {
     const p = h.o;
-    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml("place")}</div><div><div class="kind">${t.place}</div><h2>${p.name}</h2></div></div>
-      <div class="rows"><div class="k">${k.dist}</div><div class="v">${p.d}</div><div class="k">${k.kind}</div><div class="v">${t.pk[p.kind] || p.kind}</div>
+    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml("place")}</div><div><div class="kind">${t.place}</div><h2>${esc(p.name)}</h2></div></div>
+      <div class="rows"><div class="k">${k.dist}</div><div class="v">${esc(p.d)}</div><div class="k">${k.kind}</div><div class="v">${esc(t.pk[p.kind] || p.kind)}</div>
       <div class="k">${k.s800}</div><div class="v">${nf(p.schools_800)}</div><div class="k">${k.st400}</div><div class="v">${nf(p.stops_400)}</div>
       <div class="k">${k.metrod}</div><div class="v">${p.metro_m == null ? "–" : nf(p.metro_m) + " m"}</div><div class="k">${k.parkd}</div><div class="v">${p.park_m == null ? "–" : nf(p.park_m) + " m"}</div>
-      <div class="k">${k.coords}</div><div class="v">${p.lat}, ${p.lon}</div></div><div class="note">${t.notePlace}</div>`;
+      <div class="k">${k.coords}</div><div class="v">${esc(p.lat)}, ${esc(p.lon)}</div></div><div class="note">${t.notePlace}</div>`;
   } else if (h.t === "landmark") {
     const l = h.o;
-    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml(l.icon)}</div><div><div class="kind">${t.landmark}</div><h2>${lang === "pl" ? l.pl : l.en}</h2></div></div>
-      <p class="txt">${lang === "pl" ? l.text_pl : l.text_en}</p>
-      <div class="rows"><div class="k">${k.dist}</div><div class="v">${l.district}</div><div class="k">${k.coords}</div><div class="v">${l.lat}, ${l.lon}</div></div>
-      <div class="note"><span class="tag ok">${l.verified ? "OSM ✓" : "~"}</span>${l.verified ? t.verified : t.fallback}${l.osm ? " · " + l.osm : ""}</div>`;
+    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml(l.icon)}</div><div><div class="kind">${t.landmark}</div><h2>${esc(lang === "pl" ? l.pl : l.en)}</h2></div></div>
+      <p class="txt">${esc(lang === "pl" ? l.text_pl : l.text_en)}</p>
+      <div class="rows"><div class="k">${k.dist}</div><div class="v">${esc(l.district)}</div><div class="k">${k.coords}</div><div class="v">${esc(l.lat)}, ${esc(l.lon)}</div></div>
+      <div class="note"><span class="tag ok">${l.verified ? "OSM ✓" : "~"}</span>${l.verified ? t.verified : t.fallback}${l.osm ? " · " + esc(l.osm) : ""}</div>`;
   } else if (h.t === "bridge") {
     const b = h.o;
-    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml("most")}</div><div><div class="kind">${t.bridge}</div><h2>${b.name}</h2></div></div>
-      <div class="rows"><div class="k">${k.length}</div><div class="v">${nf(b.length_m)} m</div><div class="k">${k.coords}</div><div class="v">${b.lat}, ${b.lon}</div></div>`;
+    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml("most")}</div><div><div class="kind">${t.bridge}</div><h2>${esc(b.name)}</h2></div></div>
+      <div class="rows"><div class="k">${k.length}</div><div class="v">${nf(b.length_m)} m</div><div class="k">${k.coords}</div><div class="v">${esc(b.lat)}, ${esc(b.lon)}</div></div>`;
   } else {
     const m = h.o;
-    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml("metro")}</div><div><div class="kind">${t.metro}</div><h2>${m.name}</h2></div></div>
-      <div class="rows"><div class="k">${k.dist}</div><div class="v">${m.d}</div><div class="k">${k.coords}</div><div class="v">${m.lat}, ${m.lon}</div></div>`;
+    D.innerHTML = `<div class="dh"><div class="ico">${iconHtml("metro")}</div><div><div class="kind">${t.metro}</div><h2>${esc(m.name)}</h2></div></div>
+      <div class="rows"><div class="k">${k.dist}</div><div class="v">${esc(m.d)}</div><div class="k">${k.coords}</div><div class="v">${esc(m.lat)}, ${esc(m.lon)}</div></div>`;
   }
 }
 window.__app = { focus: (x, y, sc) => { state.s = sc; state.ox = (W - 380) / 2 + 20 - x * sc; state.oy = H / 2 - y * sc; dirty = true; }, state, select: (t, id) => { const set = { district: M.districts, landmark: M.landmarks, place: M.places }[t]; const o = set.find((x) => (x.id === id || x.name === id)); select({ t, o }, true); }, errors: [] };

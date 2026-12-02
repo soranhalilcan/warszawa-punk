@@ -1,3 +1,4 @@
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 let lang = "pl"; try { lang = localStorage.getItem("lang") || "pl"; } catch (e) {}
 const T = {
   pl: { h: "Źródła danych", back: "← Mapa", intro: "Każda liczba i kształt na mapie pochodzi z publicznych, bezpłatnych źródeł bez klucza API. Poniżej wydawca, licencja, rok i to, co dane zasilają.",
@@ -19,10 +20,10 @@ function render() {
     d.innerHTML = `<h3></h3><div class="meta"><span>${t.pub}: <b></b></span><span>${t.lic}: <b></b></span><span>${t.yr}: <b></b></span></div><p class="f"></p><p class="n" style="color:var(--dim)"></p><a></a>`;
     d.querySelector("h3").textContent = (lang === "pl" ? s.name_pl : s.name_en); const b = d.querySelectorAll("b"); b[0].textContent = s.publisher; b[1].textContent = lang === "pl" ? s.licence_pl : s.licence_en; b[2].textContent = lang === "pl" ? s.year_pl : s.year_en;
     d.querySelector(".f").textContent = (lang === "pl" ? s.feeds_pl : s.feeds_en); d.querySelector(".n").textContent = lang === "pl" ? s.note_pl : s.note_en;
-    const a = d.querySelector("a"); a.href = s.url; a.textContent = s.url; $("#list").appendChild(d);
+    const a = d.querySelector("a"); if (/^https?:\/\//i.test(s.url)) a.href = s.url; a.textContent = s.url; $("#list").appendChild(d);
   }
   $("#gaps").innerHTML = t.gaps.map((g) => `<li>${g}</li>`).join("");
-  const rows = Object.values(M.bdl).map((o) => { const ys = Object.keys(o.values).sort(); return `<tr><td>${lang === "pl" ? o.pl : o.en}</td><td>${ys.map((y) => y + ": " + o.values[y]).join(" · ")}</td><td>${o.unit}</td></tr>`; }).join("");
+  const rows = Object.values(M.bdl).map((o) => { const ys = Object.keys(o.values).sort(); return `<tr><td>${esc(lang === "pl" ? o.pl : o.en)}</td><td>${ys.map((y) => esc(y) + ": " + esc(o.values[y])).join(" · ")}</td><td>${esc(o.unit)}</td></tr>`; }).join("");
   $("#cities").innerHTML = `<tr><th>${t.series}</th><th>${t.yr}</th><th>${t.unit}</th></tr>` + rows;
 }
 document.querySelector("#lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("lang", lang); } catch (e) {} render(); };
