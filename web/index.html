@@ -3,20 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Warszawa // Mapa</title>
-<meta name="description" content="Interaktywna mapa Warszawy z otwartych danych: 18 dzielnic, osiedla, zabytki, mosty, metro.">
+<title>Warszawa Punk — mapa Warszawy: dzielnice, osiedla i ludność dzielnic</title>
+<meta name="description" content="Interaktywna mapa Warszawy z otwartych danych: 18 dzielnic, ludność dzielnic, osiedla, zabytki, mosty i metro. Warstwy, wyszukiwarka, wersja angielska.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="Halil Can Soran">
+<link rel="canonical" href="https://halilcansoran.com/warszawa-punk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Halil Can Soran">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Warszawa Punk — mapa Warszawy: dzielnice, osiedla i ludność dzielnic">
+<meta property="og:description" content="Interaktywna mapa Warszawy z otwartych danych: 18 dzielnic, ludność dzielnic, osiedla, zabytki, mosty i metro. Warstwy, wyszukiwarka, wersja angielska.">
+<meta property="og:url" content="https://halilcansoran.com/warszawa-punk/">
+<meta property="og:image" content="https://halilcansoran.com/warszawa-punk/art/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mapa Warszawy: dzielnice, Wisła i Pałac Kultury">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Warszawa Punk — mapa Warszawy: dzielnice, osiedla i ludność dzielnic">
+<meta name="twitter:description" content="Interaktywna mapa Warszawy z otwartych danych: 18 dzielnic, ludność dzielnic, osiedla, zabytki, mosty i metro. Warstwy, wyszukiwarka, wersja angielska.">
+<meta name="twitter:image" content="https://halilcansoran.com/warszawa-punk/art/share.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://halilcansoran.com/warszawa-punk/#page","url":"https://halilcansoran.com/warszawa-punk/","name":"Warszawa Punk — mapa Warszawy: dzielnice, osiedla i ludność dzielnic","description":"Interaktywna mapa Warszawy z otwartych danych: 18 dzielnic, ludność dzielnic, osiedla, zabytki, mosty i metro. Warstwy, wyszukiwarka, wersja angielska.","inLanguage":["pl","en"],"dateModified":"2026-12-02","creator":{"@type":"Person","name":"Halil Can Soran","url":"https://halilcansoran.com/"},"isPartOf":{"@type":"WebSite","name":"Halil Can Soran","url":"https://halilcansoran.com/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://halilcansoran.com/warszawa-punk/art/share.jpg","width":1200,"height":630},"about":{"@id":"https://halilcansoran.com/warszawa-punk/#data"},"alternateName":"Warszawa Punk"},{"@type":"Dataset","@id":"https://halilcansoran.com/warszawa-punk/#data","name":"Warszawa Punk: mapa dzielnic Warszawy z otwartych danych","description":"18 dzielnic i około 430 osiedli i okolic Warszawy: ludność (GUS BDL), gęstość zaludnienia, mieszkania, zieleń, szkoły, przystanki, metro, mosty i zabytki z OpenStreetMap i otwartych danych.","creator":{"@type":"Person","name":"Halil Can Soran","url":"https://halilcansoran.com/"},"inLanguage":["pl","en"],"dateModified":"2026-12-02","license":"https://halilcansoran.com/warszawa-punk/LICENSE.txt","isAccessibleForFree":true,"spatialCoverage":{"@type":"Place","name":"Warszawa, Polska","geo":{"@type":"GeoCoordinates","latitude":52.2297,"longitude":21.0122}},"citation":"https://halilcansoran.com/warszawa-punk/sources.html","keywords":["mapa Warszawy","dzielnice Warszawy","ludność dzielnic","osiedla Warszawy","metro Warszawa"]}]}</script>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="boot" aria-hidden="true"><div class="boot-in"><img id="boot-logo" alt="" style="display:none"><div class="boot-t" id="boot-t">WARSZAWA</div><div class="boot-s"><span id="boot-s" data-i="loading">ładowanie danych miasta</span><span class="blink">_</span></div></div></div>
+<div id="boot" aria-hidden="true"><div class="boot-in"><img id="boot-logo" alt="" style="display:none"><div class="boot-t" id="boot-t">WARSZAWA PUNK</div><div class="boot-s"><span id="boot-s" data-i="loading">ładowanie danych miasta</span><span class="blink">_</span></div></div></div>
 <div id="app">
   <canvas id="map" aria-label="Mapa Warszawy"></canvas>
   <div class="scan" aria-hidden="true"></div>
   <div class="frame" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
 
   <header class="top">
-    <div class="brand"><img id="logo" alt="" hidden><h1 class="glitch" data-t="WARSZAWA">WARSZAWA</h1><span class="sub" data-i="subtitle"></span></div>
+    <div class="brand"><img id="logo" alt="" hidden><h1 class="glitch" data-t="WARSZAWA PUNK">WARSZAWA PUNK</h1><span class="sub" data-i="subtitle"></span></div>
     <div class="top-r">
       <span class="readout" id="ro-cur">52.2297 N 21.0122 E</span>
       <button id="lang" class="btn" aria-label="Language">EN</button>
@@ -43,7 +62,12 @@
 
   <footer class="bot"><span class="readout" id="ro-zoom"></span><span class="readout" id="ro-sel"></span><span class="readout dim"><a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i="osm">© OpenStreetMap contributors / współtwórcy</a> · <a class="osm" href="sources.html" data-i="credit2">Źródła</a></span></footer>
 </div>
-<noscript>Wymagany JavaScript. / JavaScript is required.</noscript>
+<details id="about" class="about"><summary>O mapie</summary>
+<h2>Warszawa Punk — mapa Warszawy: dzielnice, osiedla i ludność dzielnic</h2>
+<p>Interaktywna mapa Warszawy z otwartych danych. Miasto (około 1,86 mln mieszkańców, GUS BDL) dzieli się na 18 dzielnic: Bemowo, Białołęka, Bielany, Mokotów, Ochota, Praga-Południe, Praga-Północ, Rembertów, Targówek, Ursus, Ursynów, Wawer, Wesoła, Wilanów, Wola, Włochy, Śródmieście i Żoliborz. Mapa pokazuje ludność dzielnic, gęstość zaludnienia, mieszkania, bezrobocie, zieleń, szkoły, przystanki, 38 stacji metra, mosty, zabytki i osiedla.</p>
+<p>Dane pochodzą z OpenStreetMap i z publicznych źródeł; zob. <a href="sources.html">źródła i licencje</a>. Stronę można przełączyć między polskim a angielskim.</p>
+</details>
+<noscript><p>Wymagany JavaScript. / JavaScript is required.</p></noscript>
 <script src="app.js" type="module"></script>
 </body>
 </html>

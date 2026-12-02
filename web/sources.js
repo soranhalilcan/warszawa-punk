@@ -13,7 +13,7 @@ const [S, M] = await Promise.all([fetch("data/sources.json").then((r) => r.json(
 function render() {
   const t = T[lang], $ = (s) => document.querySelector(s);
   document.documentElement.lang = lang; $("#h").textContent = t.h; $("#intro").textContent = t.intro; $("#back").textContent = t.back; $("#lang").textContent = lang === "pl" ? "EN" : "PL";
-  $("#gh").textContent = t.gh; $("#ch").textContent = t.ch; $("#lh").textContent = t.lh; $("#lic").textContent = t.licp; $("#licfile").textContent = t.licfile; document.title = t.h + " // Warszawa";
+  $("#gh").textContent = t.gh; $("#ch").textContent = t.ch; $("#lh").textContent = t.lh; $("#lic").textContent = t.licp; $("#licfile").textContent = t.licfile; document.title = lang === "pl" ? "Warszawa Punk — mapa Warszawy: źródła danych i licencje" : "Warszawa Punk — Warsaw map: data sources and licences";
   $("#list").innerHTML = ""; for (const s of S) {
     const d = document.createElement("div"); d.className = "src";
     d.innerHTML = `<h3></h3><div class="meta"><span>${t.pub}: <b></b></span><span>${t.lic}: <b></b></span><span>${t.yr}: <b></b></span></div><p class="f"></p><p class="n" style="color:var(--dim)"></p><a></a>`;

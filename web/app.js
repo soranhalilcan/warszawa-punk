@@ -2,7 +2,7 @@
 const $ = (s) => document.querySelector(s);
 const TXT = {
   pl: {
-    subtitle: "mapa danych otwartych", sources: "Źródła", lens: "Soczewka danych", layers: "Warstwy", find: "Szukaj", reset: "Całe miasto",
+    subtitle: "Mapa danych otwartych", sources: "Źródła", lens: "Soczewka danych", layers: "Warstwy", find: "Szukaj", reset: "Całe miasto",
     loading: "ładowanie danych miasta", osm: "© OpenStreetMap contributors / współtwórcy", credit2: "Źródła",
     lenses: { none: "Przegląd (brak)", pop: "Ludność", density: "Gęstość zaludnienia", green: "Zieleń na mieszkańca", unemp: "Bezrobocie (na 1000 w wieku produkcyjnym)", jobs: "Miejsca pracy na 1000 mieszk.", dep: "Obciążenie demograficzne", m2: "Śr. pow. nowych mieszkań", dw: "Nowe mieszkania na 1000 mieszk.", schools: "Szkoły na 10 tys. mieszk." },
     units: { pop: "osób", density: "os./km²", green: "m²/os.", unemp: "‰", jobs: "‰", dep: "na 100", m2: "m²", dw: "‰", schools: "" },
@@ -17,7 +17,7 @@ const TXT = {
     notePlace: "Dane okolicy liczone z punktów OSM (szkoły, przystanki, metro, parki).", noteDist: "Źródła: Urząd Statystyczny w Warszawie (2021), OpenStreetMap.", none: "brak", m: "m", search: "dzielnica, osiedle, zabytek…"
   },
   en: {
-    subtitle: "open data map", sources: "Sources", lens: "Data lens", layers: "Layers", find: "Search", reset: "Whole city",
+    subtitle: "An open-data map of Warsaw", sources: "Sources", lens: "Data lens", layers: "Layers", find: "Search", reset: "Whole city",
     loading: "loading city data", osm: "© OpenStreetMap contributors / współtwórcy", credit2: "Sources",
     lenses: { none: "Overview (none)", pop: "Population", density: "Population density", green: "Green space per resident", unemp: "Unemployment (per 1000 working-age)", jobs: "Jobs per 1000 residents", dep: "Dependency ratio", m2: "Avg size of new dwellings", dw: "New dwellings per 1000 residents", schools: "Schools per 10k residents" },
     units: { pop: "people", density: "per km²", green: "m²/person", unemp: "‰", jobs: "‰", dep: "per 100", m2: "m²", dw: "‰", schools: "" },
@@ -271,8 +271,15 @@ function buildUI() {
   }
   $("#q").oninput = search;
 }
+const ABOUT = { pl: `<summary>O mapie</summary>
+<h2>Mapa Warszawy: dzielnice, osiedla i ludność dzielnic</h2>
+<p>Interaktywna mapa Warszawy z otwartych danych. Miasto (około 1,86 mln mieszkańców, GUS BDL) dzieli się na 18 dzielnic: Bemowo, Białołęka, Bielany, Mokotów, Ochota, Praga-Południe, Praga-Północ, Rembertów, Targówek, Ursus, Ursynów, Wawer, Wesoła, Wilanów, Wola, Włochy, Śródmieście i Żoliborz. Mapa pokazuje ludność dzielnic, gęstość zaludnienia, mieszkania, bezrobocie, zieleń, szkoły, przystanki, 38 stacji metra, mosty, zabytki i osiedla.</p>
+<p>Dane pochodzą z OpenStreetMap i z publicznych źródeł; zob. <a href="sources.html">źródła i licencje</a>. Stronę można przełączyć między polskim a angielskim.</p>`, en: `<summary>About the map</summary>
+<h2>Map of Warsaw: districts, neighbourhoods and population</h2>
+<p>An interactive map of Warsaw from open data. The city (about 1.86 million residents, GUS BDL) has 18 districts: Bemowo, Białołęka, Bielany, Mokotów, Ochota, Praga-Południe, Praga-Północ, Rembertów, Targówek, Ursus, Ursynów, Wawer, Wesoła, Wilanów, Wola, Włochy, Śródmieście and Żoliborz. The map shows district population, density, housing, unemployment, green space, schools, stops, 38 metro stations, bridges, landmarks and neighbourhoods.</p>
+<p>The data comes from OpenStreetMap and public sources; see <a href="sources.html">sources and licences</a>. The page switches between Polish and English.</p>` };
 function applyLang() {
-  document.documentElement.lang = lang; const t = T();
+  document.documentElement.lang = lang; const t = T(); $("#about").innerHTML = ABOUT[lang];
   document.querySelectorAll("[data-i]").forEach((e) => { if (t[e.dataset.i]) e.textContent = t[e.dataset.i]; });
   document.querySelectorAll("[data-l]").forEach((e) => (e.textContent = t.layer[e.dataset.l]));
   [...$("#lens").options].forEach((o) => (o.textContent = t.lenses[o.value])); $("#lens").value = state.lens;
