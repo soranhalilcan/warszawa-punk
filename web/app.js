@@ -33,7 +33,7 @@ const TXT = {
   },
 };
 let lang = "pl";
-try { lang = localStorage.getItem("lang") || (navigator.language || "").startsWith("pl") ? "pl" : "en"; if (localStorage.getItem("lang")) lang = localStorage.getItem("lang"); } catch (e) {}
+try { lang = localStorage.getItem("lang") || "pl"; } catch (e) {}
 const T = () => TXT[lang];
 const nf = (n, d = 0) => (n == null ? "–" : Number(n).toLocaleString(lang === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }));
 
@@ -57,14 +57,14 @@ async function init() {
   const [m, a] = await Promise.all([fetch("data/map.json").then((r) => r.json()), fetch("art/manifest.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
   M = m; if (a) art = a;
   P.built = mkPath(M.built); P.parks = mkPath(M.parks); P.water = mkPath(M.water); P.city = mkPath(M.city);
-  for (const d of M.districts) d.path = mkPath([d.polys[0] ? d.polys : []].flat().length ? d.polys : []);
   for (const d of M.districts) d.path = mkPath(d.polys);
   P.rivers = new Path2D(); for (const l of M.rivers) { P.rivers.moveTo(l[0][0], l[0][1]); for (const q of l) P.rivers.lineTo(q[0], q[1]); }
   P.bridges = new Path2D(); for (const b of M.bridges) for (const l of b.lines) { P.bridges.moveTo(l[0][0], l[0][1]); for (const q of l) P.bridges.lineTo(q[0], q[1]); }
   for (const n of art.icons || []) { const im = new Image(); im.onload = () => { iconImg[n] = im; dirty = true; }; im.src = "art/icons/" + n + ".png"; }
-  if (art.title) { const l = $("#logo"); l.src = "art/title.png"; l.hidden = false; $("#boot-logo").style.display = "block"; } else $("#boot-logo").style.display = "none";
+  if (art.title) { const l = $("#logo"); l.src = "art/title.png"; l.hidden = false; $("#boot-logo").src = "art/title.png"; $("#boot-logo").style.display = "block"; } else $("#boot-logo").style.display = "none";
   if (art.cover) $("#boot").style.backgroundImage = "url(art/cover.jpg)";
   const cs = M.districts.map((d) => d.name); M.names = cs;
+  try { await Promise.all(["500 12px Rajdhani", "600 13px Rajdhani", "700 12px Orbitron"].map((f) => document.fonts.load(f))); } catch (e) {}
   buildUI(); applyLang(); resize(); fit(); readHash(); showDetail(); loop();
   setTimeout(() => $("#boot").classList.add("off"), 350);
 }
@@ -101,8 +101,14 @@ function lensRange() {
   const v = M.districts.map(f); return [Math.min(...v), Math.max(...v)];
 }
 
+let used = [];
+function label(t, x, y, fill, force) {
+  const w = ctx.measureText(t).width, hh = 14, r = [x - w / 2 - 2, y - hh / 2, x + w / 2 + 2, y + hh / 2];
+  if (!force && used.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) return;
+  used.push(r); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(5,6,11,.92)"; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y);
+}
 function draw() {
-  const s = state.s;
+  const s = state.s; used = [];
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = "#05060b"; ctx.fillRect(0, 0, W, H);
   // grid, 1 km
@@ -117,15 +123,17 @@ function draw() {
   const rng = lensRange(), f = LENS[state.lens];
   for (const d of M.districts) {
     let fill = "rgba(10,18,32,.9)";
-    if (rng) { const t = (f(d) - rng[0]) / (rng[1] - rng[0] || 1); const c = ramp(t); fill = `rgba(${c[0]},${c[1]},${c[2]},${0.18 + 0.4 * t})`; }
+    if (rng) { const t = (f(d) - rng[0]) / (rng[1] - rng[0] || 1); const c = ramp(t); fill = `rgba(${c[0]},${c[1]},${c[2]},${0.1 + 0.26 * t})`; }
     ctx.fillStyle = fill; ctx.fill(d.path, "evenodd");
     if (state.hover === d || (state.sel && state.sel.o === d)) { ctx.fillStyle = "rgba(255,212,0,.13)"; ctx.fill(d.path, "evenodd"); }
   }
+  ctx.save(); ctx.clip(P.city, "evenodd");
   if (state.layers.built) { ctx.fillStyle = "rgba(255,43,214,.10)"; ctx.fill(P.built, "evenodd"); }
   if (state.layers.parks) { ctx.fillStyle = "rgba(0,255,150,.13)"; ctx.fill(P.parks, "evenodd"); ctx.strokeStyle = "rgba(0,255,150,.25)"; ctx.lineWidth = 0.8 / s; ctx.stroke(P.parks); }
   if (state.layers.water) {
     ctx.fillStyle = "rgba(20,110,255,.45)"; ctx.fill(P.water, "evenodd"); ctx.strokeStyle = "rgba(60,160,255,.9)"; ctx.lineWidth = 1 / s; ctx.stroke(P.water);
   }
+  ctx.restore();
   // glowing outlines
   ctx.lineJoin = "round";
   for (const d of M.districts) {
@@ -146,29 +154,19 @@ function draw() {
   ctx.font = "700 " + Math.max(10, Math.min(15, 9 + s * 90)) + "px Orbitron, sans-serif";
   for (const d of M.districts) {
     const x = sx(d.label[0]), y = sy(d.label[1]); if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
-    const t = d.name.toUpperCase(); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(5,6,11,.9)"; ctx.strokeText(t, x, y);
-    ctx.fillStyle = state.sel && state.sel.o === d ? COL.y : "rgba(214,228,238,.92)"; ctx.fillText(t, x, y);
+    label(d.name.toUpperCase(), x, y, state.sel && state.sel.o === d ? COL.y : "rgba(214,228,238,.92)", true);
   }
-  if (state.layers.metro && s > 0.04) for (const m of M.metro) marker(sx(m.x), sy(m.y), "metro", COL.y, 7, "M", m);
+  const lm = [];
+  if (state.layers.landmarks) { ctx.font = "600 13px Rajdhani, sans-serif"; for (const l of M.landmarks) { const x = sx(l.x), y = sy(l.y); if (s > 0.045 || state.hover === l) label(lang === "pl" ? l.pl : l.en, x, y + 24, COL.y, state.hover === l || (state.sel && state.sel.o === l)); } }
+  if (state.layers.bridges && s > 0.05) { ctx.font = "600 12px Rajdhani, sans-serif"; for (const b of M.bridges) { const x = sx(b.x), y = sy(b.y); if (s > 0.1 || state.hover === b) label(b.name, x, y - 13, "#ff8ae9", state.hover === b); } }
   if (state.layers.places && s > 0.05) {
     ctx.font = "500 12px Rajdhani, sans-serif";
-    for (const p of M.places) {
-      const x = sx(p.x), y = sy(p.y); if (x < 0 || x > W || y < 0 || y > H) continue;
-      marker(x, y, "place", COL.c, 4, null, p);
-      if (s > 0.1 || state.hover === p || (state.sel && state.sel.o === p)) { ctx.lineWidth = 3; ctx.strokeStyle = "rgba(5,6,11,.9)"; ctx.strokeText(p.name, x, y + 12); ctx.fillStyle = "rgba(180,240,250,.95)"; ctx.fillText(p.name, x, y + 12); }
-    }
+    for (const p of M.places) { const x = sx(p.x), y = sy(p.y); if (x < 0 || x > W || y < 0 || y > H) continue; if (s > 0.16 || state.hover === p || (state.sel && state.sel.o === p)) label(p.name, x, y + 12, "rgba(180,240,250,.95)", state.hover === p); }
+    for (const p of M.places) { const x = sx(p.x), y = sy(p.y); if (x < 0 || x > W || y < 0 || y > H) continue; marker(x, y, "place", COL.c, 3.5, null, p); }
   }
-  if (state.layers.bridges && s > 0.05) {
-    ctx.font = "600 12px Rajdhani";
-    for (const b of M.bridges) { const x = sx(b.x), y = sy(b.y); marker(x, y, "most", COL.m, 6, null, b); if (s > 0.12 || state.hover === b) { ctx.lineWidth = 3; ctx.strokeStyle = "rgba(5,6,11,.9)"; ctx.strokeText(b.name, x, y - 13); ctx.fillStyle = "#ff8ae9"; ctx.fillText(b.name, x, y - 13); } }
-  }
-  if (state.layers.landmarks) {
-    ctx.font = "600 13px Rajdhani";
-    for (const l of M.landmarks) {
-      const x = sx(l.x), y = sy(l.y); marker(x, y, l.icon, COL.y, 10, null, l, true);
-      if (s > 0.045 || state.hover === l) { const n = lang === "pl" ? l.pl : l.en; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(5,6,11,.95)"; ctx.strokeText(n, x, y + 24); ctx.fillStyle = COL.y; ctx.fillText(n, x, y + 24); }
-    }
-  }
+  if (state.layers.metro && s > 0.04) for (const m of M.metro) marker(sx(m.x), sy(m.y), "metro", COL.y, 7, "M", m);
+  if (state.layers.bridges && s > 0.05) for (const b of M.bridges) marker(sx(b.x), sy(b.y), "most", COL.m, 6, null, b);
+  if (state.layers.landmarks) for (const l of M.landmarks) marker(sx(l.x), sy(l.y), l.icon, COL.y, 10, null, l, true);
   $("#ro-zoom").textContent = `ZOOM ${(s / 0.03).toFixed(1)}x · ${Math.round(100 / s) < 1000 ? "100 px = " + Math.round(100 / s) + " m" : "100 px = " + (100 / s / 1000).toFixed(1) + " km"}`;
 }
 
@@ -185,7 +183,7 @@ function marker(x, y, icon, col, r, glyph, obj, big) {
   if (big) { ctx.moveTo(0, -rr * 1.25); ctx.lineTo(rr, 0); ctx.lineTo(0, rr * 1.25); ctx.lineTo(-rr, 0); ctx.closePath(); } else { ctx.moveTo(-rr, -rr * .4); ctx.lineTo(-rr * .4, -rr); ctx.lineTo(rr, -rr); ctx.lineTo(rr, rr * .4); ctx.lineTo(rr * .4, rr); ctx.lineTo(-rr, rr); ctx.closePath(); }
   ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
   ctx.fillStyle = col;
-  if (glyph) { ctx.font = "700 " + Math.round(rr * 1.4) + "px Orbitron"; ctx.fillText(glyph, 0, 1); }
+  if (glyph) { ctx.font = "700 " + Math.round(rr * 1.4) + "px Orbitron, sans-serif"; ctx.fillText(glyph, 0, 1); }
   else if (big) { glyphFor(icon, rr, col); }
   else { ctx.fillRect(-1.5, -1.5, 3, 3); }
   ctx.restore();
@@ -353,5 +351,5 @@ function showDetail() {
       <div class="rows"><div class="k">${k.dist}</div><div class="v">${m.d}</div><div class="k">${k.coords}</div><div class="v">${m.lat}, ${m.lon}</div></div>`;
   }
 }
-window.__app = { state, select: (t, id) => { const set = { district: M.districts, landmark: M.landmarks, place: M.places }[t]; const o = set.find((x) => (x.id || x.name) === id); select({ t, o }, true); }, errors: [] };
+window.__app = { state, select: (t, id) => { const set = { district: M.districts, landmark: M.landmarks, place: M.places }[t]; const o = set.find((x) => (x.id === id || x.name === id)); select({ t, o }, true); }, errors: [] };
 init();

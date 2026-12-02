@@ -90,3 +90,5 @@ body.pg{overflow:auto}
 .wrap table{width:100%;border-collapse:collapse;font-size:14px}.wrap td,.wrap th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
 .wrap th{font:600 11px Orbitron;letter-spacing:.14em;color:var(--c)}
 .gap{color:var(--ink)}.gap li{margin:4px 0}
+html:has(body.pg){overflow:auto;height:auto}
+body.pg{height:auto;min-height:100%;overflow:auto}

@@ -21,7 +21,7 @@
   <p id="lic"></p>
 </div>
 <script type="module">
-let lang = "pl"; try { lang = localStorage.getItem("lang") || (navigator.language || "").startsWith("pl") ? "pl" : "en"; if (localStorage.getItem("lang")) lang = localStorage.getItem("lang"); } catch (e) {}
+let lang = "pl"; try { lang = localStorage.getItem("lang") || "pl"; } catch (e) {}
 const T = {
   pl: { h: "Źródła danych", back: "← Mapa", intro: "Każda liczba i kształt na mapie pochodzi z publicznych, bezpłatnych źródeł bez klucza API. Poniżej wydawca, licencja, rok i to, co dane zasilają.",
     pub: "Wydawca", lic: "Licencja", yr: "Rok", feeds: "Zasila", gh: "Luki w danych", ch: "Dane o miastach (BDL, cała Warszawa)", lh: "Licencja projektu i pochodzenie",

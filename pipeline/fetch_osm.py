@@ -14,10 +14,10 @@ Q = {
     "unis": AREA + 'nwr(area.w)["amenity"="university"];out center tags;',
     "bus": AREA + 'node(area.w)["highway"="bus_stop"];out skel;',
     "tram": AREA + 'node(area.w)["railway"="tram_stop"];out skel;',
-    "metro": AREA + 'node(area.w)["railway"="station"]["station"="subway"];out tags;',
-    "places": AREA + 'node(area.w)["place"~"^(suburb|neighbourhood|quarter)$"]["name"];out tags;',
+    "metro": AREA + 'node(area.w)["railway"="station"]["station"="subway"];out center tags;',
+    "places": AREA + 'node(area.w)["place"~"^(suburb|neighbourhood|quarter)$"]["name"];out center tags;',
     "bridges": AREA + 'way(area.w)["bridge"="yes"]["name"~"^(Most|Wiadukt|Trasa)"];out geom tags;',
-    "landmarks": AREA + 'nwr(area.w)["name"~"^(Zamek Królewski w Warszawie|Łazienki Królewskie|Pałac w Wilanowie|Pałac Kultury i Nauki|Stadion Narodowy|PGE Narodowy|Muzeum Powstania Warszawskiego|Kopiec Powstania Warszawskiego|Kolumna Zygmunta|Barbakan|Rynek Starego Miasta|Syrenka|Pomnik Syreny|Centrum Nauki Kopernik|Pałac Prezydencki|Pałac w Wilanowie|Muzeum Narodowe w Warszawie|Muzeum Historii Żydów Polskich Polin|Wilanów Park|Ogród Saski|Plac Zamkowy|Cytadela Warszawska|Rondo Dmowskiego|Stare Miasto)$"];out center tags;',
+    "landmarks": AREA + 'nwr(area.w)["name"~"^(Zamek Królewski w Warszawie|Łazienki Królewskie|Pałac w Wilanowie|Pałac Kultury i Nauki|Stadion Narodowy|PGE Narodowy|Muzeum Powstania Warszawskiego|Kopiec Powstania Warszawskiego|Kolumna Zygmunta|Barbakan|Rynek Starego Miasta|Syrenka|Syrenka Warszawska|Pomnik Syreny|Centrum Nauki Kopernik|Pałac Prezydencki|Pałac w Wilanowie|Muzeum Narodowe w Warszawie|Muzeum Historii Żydów Polskich Polin|Wilanów Park|Ogród Saski|Plac Zamkowy|Cytadela Warszawska|Rondo Dmowskiego|Stare Miasto)$"];out center tags;',
     "stare_miasto": AREA + 'nwr(area.w)["name"="Stare Miasto"];out center tags;',
     "green_misc": AREA + 'nwr(area.w)["name"~"^(Łazienki Królewskie|Park Łazienkowski|Pole Mokotowskie|Park Skaryszewski|Park Praski)$"];out center tags;',
 }
