@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s);
 const TXT = {
   pl: {
     subtitle: "mapa danych otwartych", sources: "Źródła", lens: "Soczewka danych", layers: "Warstwy", find: "Szukaj", reset: "Całe miasto",
-    credit: "Dane: OSM, GUS · patrz Źródła",
+    loading: "ładowanie danych miasta", osm: "© OpenStreetMap contributors / współtwórcy", credit2: "Źródła",
     lenses: { none: "Przegląd (brak)", pop: "Ludność", density: "Gęstość zaludnienia", green: "Zieleń na mieszkańca", unemp: "Bezrobocie (na 1000 w wieku produkcyjnym)", jobs: "Miejsca pracy na 1000 mieszk.", dep: "Obciążenie demograficzne", m2: "Śr. pow. nowych mieszkań", dw: "Nowe mieszkania na 1000 mieszk.", schools: "Szkoły na 10 tys. mieszk." },
     units: { pop: "osób", density: "os./km²", green: "m²/os.", unemp: "‰", jobs: "‰", dep: "na 100", m2: "m²", dw: "‰", schools: "" },
     layer: { built: "Zabudowa", parks: "Parki i lasy", water: "Wisła i wody", places: "Osiedla", landmarks: "Zabytki", bridges: "Mosty", metro: "Metro" },
@@ -18,7 +18,7 @@ const TXT = {
   },
   en: {
     subtitle: "open data map", sources: "Sources", lens: "Data lens", layers: "Layers", find: "Search", reset: "Whole city",
-    credit: "Data: OSM, GUS · see Sources",
+    loading: "loading city data", osm: "© OpenStreetMap contributors / współtwórcy", credit2: "Sources",
     lenses: { none: "Overview (none)", pop: "Population", density: "Population density", green: "Green space per resident", unemp: "Unemployment (per 1000 working-age)", jobs: "Jobs per 1000 residents", dep: "Dependency ratio", m2: "Avg size of new dwellings", dw: "New dwellings per 1000 residents", schools: "Schools per 10k residents" },
     units: { pop: "people", density: "per km²", green: "m²/person", unemp: "‰", jobs: "‰", dep: "per 100", m2: "m²", dw: "‰", schools: "" },
     layer: { built: "Built-up land", parks: "Parks and woods", water: "Vistula and water", places: "Neighbourhoods", landmarks: "Landmarks", bridges: "Bridges", metro: "Metro" },
@@ -42,10 +42,11 @@ const LENS = {
   pop: (d) => d.pop, density: (d) => d.density, green: (d) => d.green_m2_pp, unemp: (d) => d.unemp_per_1000,
   jobs: (d) => d.jobs_per_1000, dep: (d) => d.dep, m2: (d) => d.avg_m2, dw: (d) => d.dw_per_1000, schools: (d) => (d.schools / d.pop) * 1e4,
 };
+const TINT = ["rgba(70,60,190,.62)", "rgba(25,120,170,.62)", "rgba(130,50,170,.62)", "rgba(20,140,140,.58)", "rgba(170,60,120,.58)"];
 const COL = { y: "#ffd400", c: "#19f3ff", m: "#ff2bd6" };
 const ICONS = ["palac-kultury", "stare-miasto", "zamek", "syrenka", "lazienki", "wilanow", "stadion", "muzeum-powstania", "metro", "most", "park", "place", "district"];
 
-const state = { lens: "none", layers: { built: true, parks: true, water: true, places: true, landmarks: true, bridges: true, metro: true }, sel: null, hover: null, s: 0.03, ox: 0, oy: 0 };
+const state = { lens: "density", layers: { built: true, parks: true, water: true, places: true, landmarks: true, bridges: true, metro: true }, sel: null, hover: null, s: 0.03, ox: 0, oy: 0 };
 let M, art = { title: false, cover: false, icons: [] }, iconImg = {};
 const cv = $("#map"), ctx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1, dirty = true;
@@ -63,7 +64,8 @@ async function init() {
   for (const n of art.icons || []) { const im = new Image(); im.onload = () => { iconImg[n] = im; dirty = true; }; im.src = "art/icons/" + n + ".png"; }
   if (art.title) { const l = $("#logo"); l.src = "art/title.png"; l.hidden = false; $("#boot-logo").src = "art/title.png"; $("#boot-logo").style.display = "block"; } else $("#boot-logo").style.display = "none";
   if (art.cover) $("#boot").style.backgroundImage = "url(art/cover.jpg)";
-  const cs = M.districts.map((d) => d.name); M.names = cs;
+  for (const d of M.districts) { const xs = d.polys.flatMap((p) => p[0].map((q) => q[0])), ys = d.polys.flatMap((p) => p[0].map((q) => q[1])); d.bb = [Math.min(...xs) - 60, Math.min(...ys) - 60, Math.max(...xs) + 60, Math.max(...ys) + 60]; }
+  for (const d of M.districts) { const used = new Set(M.districts.filter((o) => o.tint !== undefined && o !== d && o.bb[0] < d.bb[2] && o.bb[2] > d.bb[0] && o.bb[1] < d.bb[3] && o.bb[3] > d.bb[1]).map((o) => o.tint)); d.tint = [0, 1, 2, 3, 4].find((k) => !used.has(k)) ?? 0; }
   try { await Promise.all(["500 12px Rajdhani", "600 13px Rajdhani", "700 12px Orbitron"].map((f) => document.fonts.load(f))); } catch (e) {}
   buildUI(); applyLang(); resize(); fit(); readHash(); showDetail(); loop();
   setTimeout(() => $("#boot").classList.add("off"), art.cover ? 1800 : 500);
@@ -92,7 +94,7 @@ function zoomAt(px, py, f) {
 function toLonLat(wx, wy) { return [M.origin[0] + wx / (Math.cos((M.origin[1] * Math.PI) / 180) * 111320), M.origin[1] - wy / 110574]; }
 
 function ramp(t) {
-  const st = [[11, 42, 58], [25, 243, 255], [255, 212, 0], [255, 43, 214]];
+  const st = [[58, 48, 170], [150, 50, 215], [255, 43, 214], [255, 226, 40]];
   t = Math.max(0, Math.min(1, t)) * 3; const i = Math.min(2, Math.floor(t)), f = t - i;
   const a = st[i], b = st[i + 1]; return a.map((v, k) => Math.round(v + (b[k] - v) * f));
 }
@@ -108,11 +110,11 @@ function label(t, x, y, fill, force, dodge) {
   const box = (dx, dy) => [x + dx - w / 2 - 3, y + dy - hh / 2 - 1, x + dx + w / 2 + 3, y + dy + hh / 2 + 1];
   let r = box(0, 0);
   if (dodge && hit(r)) {
-    const c = [[0, -16], [0, 16], [-28, 0], [28, 0], [0, -30], [0, 30], [-40, -14], [40, -14], [-40, 14], [40, 14], [-60, 0], [60, 0]];
+    const c = [[0, -16], [0, 16], [-28, 0], [28, 0], [0, -30], [0, 30], [-40, -14], [40, -14], [-40, 14], [40, 14], [-60, 0], [60, 0], [0, -46], [0, 46], [-56, -26], [56, -26], [-56, 26], [56, 26], [0, -64], [0, 64], [-80, 0], [80, 0], [-76, -34], [76, -34], [-76, 34], [76, 34]];
     const f = c.map((o) => box(o[0], o[1])).findIndex((b) => !hit(b));
     if (f >= 0) { r = box(c[f][0], c[f][1]); x += c[f][0]; y += c[f][1]; }
   } else if (!force && hit(r)) return;
-  used.push(r); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(5,6,11,.92)"; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y);
+  used.push(r); ctx.lineWidth = ctx.font.includes("Orbitron") ? 4 : 3; ctx.strokeStyle = "rgba(5,6,11,.92)"; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y);
 }
 function draw() {
   const s = state.s; used = [];
@@ -129,16 +131,16 @@ function draw() {
   // districts fill
   const rng = lensRange(), f = LENS[state.lens];
   for (const d of M.districts) {
-    let fill = "rgba(10,18,32,.9)";
-    if (rng) { const t = (f(d) - rng[0]) / (rng[1] - rng[0] || 1); const c = ramp(t); fill = `rgba(${c[0]},${c[1]},${c[2]},${0.1 + 0.26 * t})`; }
+    let fill = TINT[d.tint || 0];
+    if (rng) { const t = (f(d) - rng[0]) / (rng[1] - rng[0] || 1); const c = ramp(t); fill = `rgba(${c[0]},${c[1]},${c[2]},${0.62 + 0.28 * t})`; }
     ctx.fillStyle = fill; ctx.fill(d.path, "evenodd");
-    if (state.hover === d || (state.sel && state.sel.o === d)) { ctx.fillStyle = "rgba(255,212,0,.13)"; ctx.fill(d.path, "evenodd"); }
+    if (state.hover === d || (state.sel && state.sel.o === d)) { ctx.fillStyle = "rgba(255,212,0,.22)"; ctx.fill(d.path, "evenodd"); }
   }
   ctx.save(); ctx.clip(P.city, "evenodd");
-  if (state.layers.built) { ctx.fillStyle = "rgba(255,43,214,.10)"; ctx.fill(P.built, "evenodd"); }
-  if (state.layers.parks) { ctx.fillStyle = "rgba(0,255,150,.13)"; ctx.fill(P.parks, "evenodd"); ctx.strokeStyle = "rgba(0,255,150,.25)"; ctx.lineWidth = 0.8 / s; ctx.stroke(P.parks); }
+  if (state.layers.built) { ctx.fillStyle = "rgba(235,215,255,.17)"; ctx.fill(P.built, "evenodd"); }
+  if (state.layers.parks) { ctx.fillStyle = "rgba(40,255,150,.42)"; ctx.fill(P.parks, "evenodd"); ctx.strokeStyle = "rgba(120,255,190,.7)"; ctx.lineWidth = 0.8 / s; ctx.stroke(P.parks); }
   if (state.layers.water) {
-    ctx.fillStyle = "rgba(20,110,255,.45)"; ctx.fill(P.water, "evenodd"); ctx.strokeStyle = "rgba(60,160,255,.9)"; ctx.lineWidth = 1 / s; ctx.stroke(P.water);
+    ctx.fillStyle = "rgba(40,170,255,.85)"; ctx.fill(P.water, "evenodd"); ctx.strokeStyle = "rgba(160,235,255,1)"; ctx.lineWidth = 1 / s; ctx.stroke(P.water);
   }
   ctx.restore();
   // glowing outlines
@@ -158,20 +160,22 @@ function draw() {
   const sx = (x) => x * s + state.ox, sy = (y) => y * s + state.oy;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   // district labels (reserve marker space first; district names win, then dodge)
-  const mr = Object.keys(iconImg).length ? (s < 0.05 ? 15 : 20) : (s < 0.05 ? 9 : 13);
+  const mr = Object.keys(iconImg).length ? (s < 0.05 ? 22 : 28) : (s < 0.05 ? 9 : 13);
   if (state.layers.landmarks) for (const l of M.landmarks) used.push([sx(l.x) - mr, sy(l.y) - mr, sx(l.x) + mr, sy(l.y) + mr]);
-  ctx.font = "700 " + Math.max(10, Math.min(15, 9 + s * 90)) + "px Orbitron, sans-serif";
+  ctx.font = "900 " + Math.max(12, Math.min(19, 11 + s * 110)) + "px Orbitron, sans-serif";
   for (const d of M.districts) {
     const x = sx(d.label[0]), y = sy(d.label[1]); if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
-    label(d.name.toUpperCase(), x, y, state.sel && state.sel.o === d ? COL.y : "rgba(214,228,238,.92)", true, true);
+    label(d.name.toUpperCase(), x, y, state.sel && state.sel.o === d ? COL.y : "#ffffff", true, true);
   }
   const lm = [];
-  if (state.layers.landmarks) { ctx.font = "600 13px Rajdhani, sans-serif"; for (const l of M.landmarks) { const x = sx(l.x), y = sy(l.y); if (s > 0.045 || state.hover === l) label(lang === "pl" ? l.pl : l.en, x, y + 24, COL.y, state.hover === l || (state.sel && state.sel.o === l)); } }
-  if (state.layers.bridges && s > 0.05) { ctx.font = "600 12px Rajdhani, sans-serif"; for (const b of M.bridges) { const x = sx(b.x), y = sy(b.y); if (s > 0.1 || state.hover === b) label(b.name, x, y - 13, "#ff8ae9", state.hover === b); } }
+  if (state.layers.landmarks) { ctx.font = "600 13px Rajdhani, sans-serif"; for (const l of M.landmarks) { const x = sx(l.x), y = sy(l.y); if (s > 0.045 || state.hover === l) label(lang === "pl" ? l.pl : l.en, x, y + (iconImg[l.icon] ? (s < 0.05 ? 21 : 27) : 15) + 9, COL.y, state.hover === l || (state.sel && state.sel.o === l)); } }
+  if (state.layers.bridges && s > 0.05) { ctx.font = "600 12px Rajdhani, sans-serif"; for (const b of M.bridges) { const x = sx(b.x), y = sy(b.y); if (s > 0.1 || state.hover === b) label(b.name, x, y - (iconImg.most ? 12 : 8) - 9, "#ff8ae9", state.hover === b); } }
   if (state.layers.places && s > 0.05) {
     ctx.font = "500 12px Rajdhani, sans-serif";
-    for (const p of M.places) { const x = sx(p.x), y = sy(p.y); if (x < 0 || x > W || y < 0 || y > H) continue; if (s > 0.16 || state.hover === p || (state.sel && state.sel.o === p)) label(p.name, x, y + 12, "rgba(180,240,250,.95)", state.hover === p); }
-    for (const p of M.places) { const x = sx(p.x), y = sy(p.y); if (x < 0 || x > W || y < 0 || y > H) continue; marker(x, y, "place", COL.c, 3.5, null, p); }
+    const half = iconImg.place ? 10 : 5, vis = M.places.filter((p) => { const x = sx(p.x), y = sy(p.y); return x > -20 && x < W + 20 && y > -20 && y < H + 20; });
+    for (const p of vis) used.push([sx(p.x) - half + 1, sy(p.y) - half + 1, sx(p.x) + half - 1, sy(p.y) + half - 1]);
+    for (const p of vis) if (s > 0.16 || state.hover === p || (state.sel && state.sel.o === p)) label(p.name, sx(p.x), sy(p.y) + half + 9, "rgba(180,240,250,.95)", state.hover === p);
+    for (const p of vis) marker(sx(p.x), sy(p.y), "place", COL.c, 3.5, null, p);
   }
   if (state.layers.metro && s > 0.04) for (const m of M.metro) marker(sx(m.x), sy(m.y), "metro", COL.y, 7, "M", m);
   if (state.layers.bridges && s > 0.05) for (const b of M.bridges) marker(sx(b.x), sy(b.y), "most", COL.m, 6, null, b);
@@ -184,7 +188,7 @@ function marker(x, y, icon, col, r, glyph, obj, big) {
   const s_ = state.s;
   const sel = (state.sel && state.sel.o === obj) || state.hover === obj;
   const im = iconImg[icon];
-  if (im && big) { const z = sel ? 44 : s_ < 0.05 ? 28 : 36; ctx.shadowColor = col; ctx.shadowBlur = sel ? 16 : 8; ctx.drawImage(im, x - z / 2, y - z / 2, z, z); ctx.shadowBlur = 0; return; }
+  if (im && big) { const z = sel ? 66 : s_ < 0.05 ? 42 : 54; ctx.shadowColor = col; ctx.shadowBlur = sel ? 16 : 8; ctx.drawImage(im, x - z / 2, y - z / 2, z, z); ctx.shadowBlur = 0; return; }
   if (im) { const z = sel ? 26 : 20; ctx.drawImage(im, x - z / 2, y - z / 2, z, z); return; }
   const rr = sel ? r * 1.5 : r;
   ctx.save(); ctx.translate(x, y); ctx.shadowColor = col; ctx.shadowBlur = sel ? 18 : 9;
@@ -361,5 +365,5 @@ function showDetail() {
       <div class="rows"><div class="k">${k.dist}</div><div class="v">${m.d}</div><div class="k">${k.coords}</div><div class="v">${m.lat}, ${m.lon}</div></div>`;
   }
 }
-window.__app = { state, select: (t, id) => { const set = { district: M.districts, landmark: M.landmarks, place: M.places }[t]; const o = set.find((x) => (x.id === id || x.name === id)); select({ t, o }, true); }, errors: [] };
+window.__app = { focus: (x, y, sc) => { state.s = sc; state.ox = (W - 380) / 2 + 20 - x * sc; state.oy = H / 2 - y * sc; dirty = true; }, state, select: (t, id) => { const set = { district: M.districts, landmark: M.landmarks, place: M.places }[t]; const o = set.find((x) => (x.id === id || x.name === id)); select({ t, o }, true); }, errors: [] };
 init();

@@ -5,13 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Warszawa // Mapa</title>
 <meta name="description" content="Interaktywna mapa Warszawy z otwartych danych: 18 dzielnic, osiedla, zabytki, mosty, metro.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="boot" aria-hidden="true"><div class="boot-in"><img id="boot-logo" alt="" style="display:none"><div class="boot-t" id="boot-t">WARSZAWA</div><div class="boot-s">loading city data<span class="blink">_</span></div></div></div>
+<div id="boot" aria-hidden="true"><div class="boot-in"><img id="boot-logo" alt="" style="display:none"><div class="boot-t" id="boot-t">WARSZAWA</div><div class="boot-s"><span id="boot-s" data-i="loading">ładowanie danych miasta</span><span class="blink">_</span></div></div></div>
 <div id="app">
   <canvas id="map" aria-label="Mapa Warszawy"></canvas>
   <div class="scan" aria-hidden="true"></div>
@@ -43,9 +41,9 @@
     <div id="detail"></div>
   </aside>
 
-  <footer class="bot"><span class="readout" id="ro-zoom"></span><span class="readout" id="ro-sel"></span><span class="readout dim" data-i="credit"></span></footer>
+  <footer class="bot"><span class="readout" id="ro-zoom"></span><span class="readout" id="ro-sel"></span><span class="readout dim"><a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i="osm">© OpenStreetMap contributors / współtwórcy</a> · <a class="osm" href="sources.html" data-i="credit2">Źródła</a></span></footer>
 </div>
-<noscript>JavaScript is required.</noscript>
+<noscript>Wymagany JavaScript. / JavaScript is required.</noscript>
 <script src="app.js" type="module"></script>
 </body>
 </html>

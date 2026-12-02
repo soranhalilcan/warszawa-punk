@@ -16,7 +16,7 @@ def run():
         if need not in ids:
             errs.append(f"missing source {need}")
     for s in SOURCES:
-        for k in ("name", "publisher", "url", "licence", "year", "feeds_pl", "feeds_en"):
+        for k in ("name_pl", "name_en", "publisher", "url", "licence_pl", "licence_en", "year_pl", "year_en", "feeds_pl", "feeds_en"):
             if not s.get(k):
                 errs.append(f"source {s['id']} lacks {k}")
     if len(m["districts"]) != 18:

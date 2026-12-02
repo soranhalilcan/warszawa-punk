@@ -5,7 +5,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def serve(port=8765):
-    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT / "web"))
+    CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:"
+
+    class H(http.server.SimpleHTTPRequestHandler):
+        def end_headers(self):
+            self.send_header("Content-Security-Policy", CSP)  # same policy as the production host
+            super().end_headers()
+
+    h = functools.partial(H, directory=str(ROOT / "web"))
     print(f"http://127.0.0.1:{port}")
     http.server.ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever()
 
