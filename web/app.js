@@ -2,7 +2,7 @@
 const $ = (s) => document.querySelector(s);
 const TXT = {
   pl: {
-    subtitle: "Mapa danych otwartych", sources: "Źródła", lens: "Soczewka danych", layers: "Warstwy", find: "Szukaj", reset: "Całe miasto",
+    subtitle: "Mapa danych otwartych", sources: "Źródła", lens: "Soczewka danych", layers: "Warstwy", find: "Szukaj", reset: "Całe miasto", menuBtn: "☰ Soczewka",
     loading: "ładowanie danych miasta", osm: "© OpenStreetMap contributors / współtwórcy", credit2: "Źródła",
     lenses: { none: "Przegląd (brak)", pop: "Ludność", density: "Gęstość zaludnienia", green: "Zieleń na mieszkańca", unemp: "Bezrobocie (na 1000 w wieku produkcyjnym)", jobs: "Miejsca pracy na 1000 mieszk.", dep: "Obciążenie demograficzne", m2: "Śr. pow. nowych mieszkań", dw: "Nowe mieszkania na 1000 mieszk.", schools: "Szkoły na 10 tys. mieszk." },
     units: { pop: "osób", density: "os./km²", green: "m²/os.", unemp: "‰", jobs: "‰", dep: "na 100", m2: "m²", dw: "‰", schools: "" },
@@ -17,7 +17,7 @@ const TXT = {
     notePlace: "Dane okolicy liczone z punktów OSM (szkoły, przystanki, metro, parki).", noteDist: "Źródła: Urząd Statystyczny w Warszawie (2021), OpenStreetMap.", none: "brak", m: "m", search: "dzielnica, osiedle, zabytek…"
   },
   en: {
-    subtitle: "An open-data map of Warsaw", sources: "Sources", lens: "Data lens", layers: "Layers", find: "Search", reset: "Whole city",
+    subtitle: "An open-data map of Warsaw", sources: "Sources", lens: "Data lens", layers: "Layers", find: "Search", reset: "Whole city", menuBtn: "☰ Data lens",
     loading: "loading city data", osm: "© OpenStreetMap contributors / współtwórcy", credit2: "Sources",
     lenses: { none: "Overview (none)", pop: "Population", density: "Population density", green: "Green space per resident", unemp: "Unemployment (per 1000 working-age)", jobs: "Jobs per 1000 residents", dep: "Dependency ratio", m2: "Avg size of new dwellings", dw: "New dwellings per 1000 residents", schools: "Schools per 10k residents" },
     units: { pop: "people", density: "per km²", green: "m²/person", unemp: "‰", jobs: "‰", dep: "per 100", m2: "m²", dw: "‰", schools: "" },
