@@ -79,10 +79,10 @@ function resize() {
 function fit() {
   const [x0, y0, x1, y1] = M.bbox;
   const padL = W > 900 ? 300 : 20, padR = W > 900 ? 390 : 20;
-  const aw = W - padL - padR, ah = H - 150;
+  const phone = W <= 620, aw = W - padL - padR, ah = phone ? H - 190 : H - 150;
   state.s = Math.min(aw / (x1 - x0), ah / (y1 - y0));
   state.ox = padL + (aw - (x1 - x0) * state.s) / 2 - x0 * state.s;
-  state.oy = 80 + (ah - (y1 - y0) * state.s) / 2 - y0 * state.s;
+  state.oy = (phone ? 120 : 80) + (ah - (y1 - y0) * state.s) / 2 - y0 * state.s;
   dirty = true;
 }
 const toWorld = (px, py) => [(px - state.ox) / state.s, (py - state.oy) / state.s];
@@ -189,7 +189,7 @@ function marker(x, y, icon, col, r, glyph, obj, big) {
   const s_ = state.s;
   const sel = (state.sel && state.sel.o === obj) || state.hover === obj;
   const im = iconImg[icon];
-  if (im && big) { const z = sel ? 66 : s_ < 0.05 ? 42 : 54; ctx.shadowColor = col; ctx.shadowBlur = sel ? 16 : 8; ctx.drawImage(im, x - z / 2, y - z / 2, z, z); ctx.shadowBlur = 0; return; }
+  if (im && big) { const z = (sel ? 66 : s_ < 0.05 ? 42 : 54) * (W <= 620 ? 0.65 : 1); ctx.shadowColor = col; ctx.shadowBlur = sel ? 16 : 8; ctx.drawImage(im, x - z / 2, y - z / 2, z, z); ctx.shadowBlur = 0; return; }
   if (im) { const z = sel ? 26 : 20; ctx.drawImage(im, x - z / 2, y - z / 2, z, z); return; }
   const rr = sel ? r * 1.5 : r;
   ctx.save(); ctx.translate(x, y); ctx.shadowColor = col; ctx.shadowBlur = sel ? 18 : 9;
@@ -244,9 +244,12 @@ window.addEventListener("resize", () => { resize(); });
 $("#zin").onclick = () => zoomAt(W / 2, H / 2, 1.5); $("#zout").onclick = () => zoomAt(W / 2, H / 2, 1 / 1.5);
 $("#zhome").onclick = () => { state.sel = null; fit(); showDetail(); writeHash(); };
 $("#close").onclick = () => { state.sel = null; showDetail(); dirty = true; writeHash(); };
+const menuSet = (o) => { document.body.classList.toggle("menu-open", o); $("#menu").setAttribute("aria-expanded", String(o)); };
+$("#menu").onclick = () => menuSet(!document.body.classList.contains("menu-open")); $("#lclose").onclick = () => menuSet(false);
 $("#lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("lang", lang); } catch (e) {} applyLang(); };
 
 function select(h, focus) {
+  menuSet(false);
   state.sel = h; dirty = true; showDetail(); writeHash();
   if (h && focus) { const o = h.o; const tx = o.x ?? o.label?.[0], ty = o.y ?? o.label?.[1]; const s = h.t === "district" ? Math.max(state.s, 0.07) : Math.max(state.s, 0.14); state.s = s; state.ox = (W - 380) / 2 + 20 - tx * s; state.oy = H / 2 - ty * s; }
 }
@@ -317,7 +320,7 @@ function rankBlock(label, key, d, unit, dec = 0, city) {
 }
 function showDetail() {
   const R = $("#right"), D = $("#detail"), t = T(), k = t.k; R.hidden = false;
-  const h = state.sel;
+  const h = state.sel; R.classList.toggle("city", !h);
   $("#ro-sel").textContent = h ? "> " + (h.o.name || (lang === "pl" ? h.o.pl : h.o.en)).toUpperCase() : "";
   if (!h) { // city overview
     const b = M.bdl, yr = (o) => Object.keys(o.values).sort().pop();
