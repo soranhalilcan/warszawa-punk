@@ -231,17 +231,44 @@ function pick(px, py) {
 }
 
 // ---------- input
-let drag = null;
-cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, ox: state.ox, oy: state.oy, moved: false }; cv.classList.add("drag"); });
+let drag = null, lastTap = null, pinch = null;
+const ptrs = new Map();
+const pinchState = () => { const [p, q] = [...ptrs.values()]; return { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, cx: (p.x + q.x) / 2, cy: (p.y + q.y) / 2 }; };
+cv.addEventListener("pointerdown", (e) => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const ps = pinchState(); const [wx, wy] = toWorld(ps.cx, ps.cy); pinch = { d: ps.d, s: state.s, wx, wy }; drag = null; }
+  else if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, ox: state.ox, oy: state.oy, moved: false };
+  cv.classList.add("drag");
+});
 cv.addEventListener("pointermove", (e) => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && ptrs.size >= 2) { // two-finger pinch: zoom keeps the world point under the pinch centre, and follows the centre as it moves
+    const ps = pinchState(); state.s = Math.max(0.012, Math.min(1.6, pinch.s * (ps.d / pinch.d)));
+    state.ox = ps.cx - pinch.wx * state.s; state.oy = ps.cy - pinch.wy * state.s; dirty = true; return;
+  }
   const [wx, wy] = toWorld(e.clientX, e.clientY), [lo, la] = toLonLat(wx, wy); $("#ro-cur").textContent = `${la.toFixed(4)} N ${lo.toFixed(4)} E`;
-  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { state.ox = drag.ox + dx; state.oy = drag.oy + dy; dirty = true; } return; }
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true; if (drag.moved) { state.ox = drag.ox + dx; state.oy = drag.oy + dy; dirty = true; } return; }
+  if (e.pointerType === "touch") return;
   const h = pick(e.clientX, e.clientY); const o = h ? h.o : null; if (o !== state.hover) { state.hover = o; dirty = true; cv.style.cursor = h ? "pointer" : "grab"; }
 });
-cv.addEventListener("pointerup", (e) => { cv.classList.remove("drag"); if (drag && !drag.moved) { select(pick(e.clientX, e.clientY)); } drag = null; });
+const endPtr = (e) => {
+  const wasPinch = !!pinch; ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 1) { const [p] = [...ptrs.values()]; drag = { x: p.x, y: p.y, ox: state.ox, oy: state.oy, moved: true }; return; } // fingers lifted one by one: keep panning with the rest, no accidental tap
+  if (ptrs.size > 0) return;
+  cv.classList.remove("drag");
+  if (drag && !drag.moved && !wasPinch && e.type === "pointerup") {
+    const now = performance.now();
+    if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 32) { zoomAt(e.clientX, e.clientY, 2); lastTap = null; }
+    else { lastTap = { t: now, x: e.clientX, y: e.clientY }; select(pick(e.clientX, e.clientY)); }
+  }
+  drag = null;
+};
+cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
 cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 window.addEventListener("resize", () => { resize(); });
-$("#zin").onclick = () => zoomAt(W / 2, H / 2, 1.5); $("#zout").onclick = () => zoomAt(W / 2, H / 2, 1 / 1.5);
+for (const id of ["zin", "zin2"]) $("#" + id).onclick = () => zoomAt(W / 2, H / 2, 1.5);
+for (const id of ["zout", "zout2"]) $("#" + id).onclick = () => zoomAt(W / 2, H / 2, 1 / 1.5);
 $("#zhome").onclick = () => { state.sel = null; fit(); showDetail(); writeHash(); };
 $("#close").onclick = () => { state.sel = null; showDetail(); dirty = true; writeHash(); };
 const menuSet = (o) => { document.body.classList.toggle("menu-open", o); $("#menu").setAttribute("aria-expanded", String(o)); };
@@ -320,7 +347,7 @@ function rankBlock(label, key, d, unit, dec = 0, city) {
 }
 function showDetail() {
   const R = $("#right"), D = $("#detail"), t = T(), k = t.k; R.hidden = false;
-  const h = state.sel; R.classList.toggle("city", !h);
+  const h = state.sel; R.classList.toggle("city", !h); document.body.classList.toggle("has-sel", !!h);
   $("#ro-sel").textContent = h ? "> " + (h.o.name || (lang === "pl" ? h.o.pl : h.o.en)).toUpperCase() : "";
   if (!h) { // city overview
     const b = M.bdl, yr = (o) => Object.keys(o.values).sort().pop();
