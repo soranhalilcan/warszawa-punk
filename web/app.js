@@ -66,7 +66,7 @@ async function init() {
   const cs = M.districts.map((d) => d.name); M.names = cs;
   try { await Promise.all(["500 12px Rajdhani", "600 13px Rajdhani", "700 12px Orbitron"].map((f) => document.fonts.load(f))); } catch (e) {}
   buildUI(); applyLang(); resize(); fit(); readHash(); showDetail(); loop();
-  setTimeout(() => $("#boot").classList.add("off"), 350);
+  setTimeout(() => $("#boot").classList.add("off"), art.cover ? 1800 : 500);
 }
 
 function resize() {
@@ -102,9 +102,16 @@ function lensRange() {
 }
 
 let used = [];
-function label(t, x, y, fill, force) {
-  const w = ctx.measureText(t).width, hh = 14, r = [x - w / 2 - 2, y - hh / 2, x + w / 2 + 2, y + hh / 2];
-  if (!force && used.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) return;
+const hit = (r) => used.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]);
+function label(t, x, y, fill, force, dodge) {
+  const w = ctx.measureText(t).width, hh = 14;
+  const box = (dx, dy) => [x + dx - w / 2 - 3, y + dy - hh / 2 - 1, x + dx + w / 2 + 3, y + dy + hh / 2 + 1];
+  let r = box(0, 0);
+  if (dodge && hit(r)) {
+    const c = [[0, -16], [0, 16], [-28, 0], [28, 0], [0, -30], [0, 30], [-40, -14], [40, -14], [-40, 14], [40, 14], [-60, 0], [60, 0]];
+    const f = c.map((o) => box(o[0], o[1])).findIndex((b) => !hit(b));
+    if (f >= 0) { r = box(c[f][0], c[f][1]); x += c[f][0]; y += c[f][1]; }
+  } else if (!force && hit(r)) return;
   used.push(r); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(5,6,11,.92)"; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y);
 }
 function draw() {
@@ -150,11 +157,13 @@ function draw() {
   // screen-space
   const sx = (x) => x * s + state.ox, sy = (y) => y * s + state.oy;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  // district labels
+  // district labels (reserve marker space first; district names win, then dodge)
+  const mr = s < 0.05 ? 9 : 13;
+  if (state.layers.landmarks) for (const l of M.landmarks) used.push([sx(l.x) - mr, sy(l.y) - mr, sx(l.x) + mr, sy(l.y) + mr]);
   ctx.font = "700 " + Math.max(10, Math.min(15, 9 + s * 90)) + "px Orbitron, sans-serif";
   for (const d of M.districts) {
     const x = sx(d.label[0]), y = sy(d.label[1]); if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
-    label(d.name.toUpperCase(), x, y, state.sel && state.sel.o === d ? COL.y : "rgba(214,228,238,.92)", true);
+    label(d.name.toUpperCase(), x, y, state.sel && state.sel.o === d ? COL.y : "rgba(214,228,238,.92)", true, true);
   }
   const lm = [];
   if (state.layers.landmarks) { ctx.font = "600 13px Rajdhani, sans-serif"; for (const l of M.landmarks) { const x = sx(l.x), y = sy(l.y); if (s > 0.045 || state.hover === l) label(lang === "pl" ? l.pl : l.en, x, y + 24, COL.y, state.hover === l || (state.sel && state.sel.o === l)); } }
@@ -166,7 +175,7 @@ function draw() {
   }
   if (state.layers.metro && s > 0.04) for (const m of M.metro) marker(sx(m.x), sy(m.y), "metro", COL.y, 7, "M", m);
   if (state.layers.bridges && s > 0.05) for (const b of M.bridges) marker(sx(b.x), sy(b.y), "most", COL.m, 6, null, b);
-  if (state.layers.landmarks) for (const l of M.landmarks) marker(sx(l.x), sy(l.y), l.icon, COL.y, 10, null, l, true);
+  if (state.layers.landmarks) for (const l of M.landmarks) marker(sx(l.x), sy(l.y), l.icon, COL.y, s < 0.05 ? 6.5 : 10, null, l, true);
   $("#ro-zoom").textContent = `ZOOM ${(s / 0.03).toFixed(1)}x · ${Math.round(100 / s) < 1000 ? "100 px = " + Math.round(100 / s) + " m" : "100 px = " + (100 / s / 1000).toFixed(1) + " km"}`;
 }
 
