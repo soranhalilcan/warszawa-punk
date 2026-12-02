@@ -116,3 +116,29 @@ html,body{touch-action:manipulation;overscroll-behavior:none}#map{touch-action:n
 .zoomfab{display:none}
 @media (max-width:620px){.zoomfab{display:flex;flex-direction:column;gap:8px;position:absolute;right:14px;bottom:100px;z-index:6}.zoomfab .btn{width:48px;height:48px;min-height:48px;padding:0;font-size:22px}
 body.has-sel .zoomfab{bottom:calc(44% + 100px)}body.menu-open .zoomfab{display:none}}
+.grab{display:none}
+@media (max-width:620px){
+#ro-zoom,#ro-sel{display:none}
+.bot{justify-content:center}.bot .readout{font:500 15px Rajdhani,sans-serif;letter-spacing:0;line-height:1.3}
+.ph{font-size:14px}.legend .lr{font-size:14px}.dh .kind{font-size:14px}.note{font-size:14px}.rows .v em{font-size:14px}.tag{font-size:14px}.results small{font-size:14px}.btn{font-size:14px}.rows .k{font-size:15px}.legend{font-size:14px}
+.right{bottom:92px;max-height:none;padding-top:44px;overflow:hidden}
+.right .grab{display:block;position:absolute;left:0;top:0;width:calc(100% - 56px);height:44px;background:none;border:0;cursor:pointer}
+.grab i{position:absolute;left:50%;top:18px;width:46px;height:5px;margin-left:-23px;background:var(--c);box-shadow:0 0 8px var(--c);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.right:not(.open) #detail{max-height:112px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.right.open{max-height:calc(100% - 330px);overflow:auto}
+.right.open #detail{max-height:none;-webkit-mask-image:none;mask-image:none}
+.zoomfab{bottom:100px}
+body.has-sel .zoomfab{bottom:292px}body.has-sel.sheet-open .zoomfab{display:none}
+}
+@media (max-width:620px){#about summary{min-height:44px;display:flex;align-items:center;font-size:15px}#about{padding:0 14px}}
+@media (max-width:620px){
+#zhome{font-size:14px}.big small{font-size:14px}
+body.menu-open .bot{display:none}
+.bot{bottom:10px}#about{bottom:64px}
+.right{bottom:118px}.right.open{max-height:calc(100% - 360px)}
+.zoomfab{bottom:126px}body.has-sel .zoomfab{bottom:318px}
+}
+@media (max-width:620px){
+.right:not(.open) #detail{max-height:none;-webkit-mask-image:none;mask-image:none}
+.right:not(.open) .rows,.right:not(.open) .note{display:none}
+}

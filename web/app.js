@@ -2,7 +2,7 @@
 const $ = (s) => document.querySelector(s);
 const TXT = {
   pl: {
-    subtitle: "Mapa danych otwartych", sources: "Źródła", lens: "Soczewka danych", layers: "Warstwy", find: "Szukaj", reset: "Całe miasto", menuBtn: "☰ Soczewka",
+    subtitle: "Mapa danych otwartych", sources: "Źródła", lens: "Soczewka danych", layers: "Warstwy", find: "Szukaj", reset: "Całe miasto", menuBtn: "☰ Soczewka", grab: "",
     loading: "ładowanie danych miasta", osm: "© OpenStreetMap contributors / współtwórcy", credit2: "Źródła",
     lenses: { none: "Przegląd (brak)", pop: "Ludność", density: "Gęstość zaludnienia", green: "Zieleń na mieszkańca", unemp: "Bezrobocie (na 1000 w wieku produkcyjnym)", jobs: "Miejsca pracy na 1000 mieszk.", dep: "Obciążenie demograficzne", m2: "Śr. pow. nowych mieszkań", dw: "Nowe mieszkania na 1000 mieszk.", schools: "Szkoły na 10 tys. mieszk." },
     units: { pop: "osób", density: "os./km²", green: "m²/os.", unemp: "‰", jobs: "‰", dep: "na 100", m2: "m²", dw: "‰", schools: "" },
@@ -105,7 +105,7 @@ function lensRange() {
 
 let used = [];
 const hit = (r) => used.some((u) => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]);
-function label(t, x, y, fill, force, dodge) {
+function label(t, x, y, fill, force, dodge, defer) {
   const w = ctx.measureText(t).width, hh = 14;
   const box = (dx, dy) => [x + dx - w / 2 - 3, y + dy - hh / 2 - 1, x + dx + w / 2 + 3, y + dy + hh / 2 + 1];
   let r = box(0, 0);
@@ -114,7 +114,7 @@ function label(t, x, y, fill, force, dodge) {
     const f = c.map((o) => box(o[0], o[1])).findIndex((b) => !hit(b));
     if (f >= 0) { r = box(c[f][0], c[f][1]); x += c[f][0]; y += c[f][1]; }
   } else if (!force && hit(r)) return;
-  used.push(r); ctx.lineWidth = ctx.font.includes("Orbitron") ? 4 : 3; ctx.strokeStyle = "rgba(5,6,11,.92)"; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y);
+  used.push(r); if (defer) { defer.push([t, x, y, fill, ctx.font]); return; } ctx.lineWidth = ctx.font.includes("Orbitron") ? 4 : 3; ctx.strokeStyle = "rgba(5,6,11,.92)"; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y);
 }
 function draw() {
   const s = state.s; used = [];
@@ -161,18 +161,19 @@ function draw() {
   const sx = (x) => x * s + state.ox, sy = (y) => y * s + state.oy;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   // district labels (reserve marker space first; district names win, then dodge)
+  const dlabels = [];
   const mr = Object.keys(iconImg).length ? (s < 0.05 ? 22 : 28) : (s < 0.05 ? 9 : 13);
   if (state.layers.landmarks) for (const l of M.landmarks) used.push([sx(l.x) - mr, sy(l.y) - mr, sx(l.x) + mr, sy(l.y) + mr]);
-  ctx.font = "900 " + Math.max(12, Math.min(19, 11 + s * 110)) + "px Orbitron, sans-serif";
+  ctx.font = "900 " + Math.max(W <= 620 ? 14 : 12, Math.min(19, 11 + s * 110)) + "px Orbitron, sans-serif";
   for (const d of M.districts) {
     const x = sx(d.label[0]), y = sy(d.label[1]); if (x < -80 || x > W + 80 || y < -20 || y > H + 20) continue;
-    label(d.name.toUpperCase(), x, y, state.sel && state.sel.o === d ? COL.y : "#ffffff", true, true);
+    label(d.name.toUpperCase(), x, y, state.sel && state.sel.o === d ? COL.y : "#ffffff", true, true, dlabels);
   }
   const lm = [];
   if (state.layers.landmarks) { ctx.font = "600 13px Rajdhani, sans-serif"; for (const l of M.landmarks) { const x = sx(l.x), y = sy(l.y); if (s > 0.045 || state.hover === l) label(lang === "pl" ? l.pl : l.en, x, y + (iconImg[l.icon] ? (s < 0.05 ? 21 : 27) : 15) + 9, COL.y, state.hover === l || (state.sel && state.sel.o === l)); } }
   if (state.layers.bridges && s > 0.05) { ctx.font = "600 12px Rajdhani, sans-serif"; for (const b of M.bridges) { const x = sx(b.x), y = sy(b.y); if (s > 0.1 || state.hover === b) label(b.name, x, y - (iconImg.most ? 12 : 8) - 9, "#ff8ae9", state.hover === b); } }
   if (state.layers.places && s > 0.05) {
-    ctx.font = "500 12px Rajdhani, sans-serif";
+    ctx.font = "500 " + (W <= 620 ? 14 : 12) + "px Rajdhani, sans-serif";
     const half = iconImg.place ? 10 : 5, vis = M.places.filter((p) => { const x = sx(p.x), y = sy(p.y); return x > -20 && x < W + 20 && y > -20 && y < H + 20; });
     for (const p of vis) used.push([sx(p.x) - half + 1, sy(p.y) - half + 1, sx(p.x) + half - 1, sy(p.y) + half - 1]);
     for (const p of vis) if (s > 0.16 || state.hover === p || (state.sel && state.sel.o === p)) label(p.name, sx(p.x), sy(p.y) + half + 9, "rgba(180,240,250,.95)", state.hover === p);
@@ -181,6 +182,7 @@ function draw() {
   if (state.layers.metro && s > 0.04) for (const m of M.metro) marker(sx(m.x), sy(m.y), "metro", COL.y, 7, "M", m);
   if (state.layers.bridges && s > 0.05) for (const b of M.bridges) marker(sx(b.x), sy(b.y), "most", COL.m, 6, null, b);
   if (state.layers.landmarks) for (const l of M.landmarks) marker(sx(l.x), sy(l.y), l.icon, COL.y, s < 0.05 ? 6.5 : 10, null, l, true);
+  for (const [t, x, y, fill, font] of dlabels) { ctx.font = font; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(5,6,11,.92)"; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y); }
   $("#ro-zoom").textContent = `ZOOM ${(s / 0.03).toFixed(1)}x · ${Math.round(100 / s) < 1000 ? "100 px = " + Math.round(100 / s) + " m" : "100 px = " + (100 / s / 1000).toFixed(1) + " km"}`;
 }
 
@@ -271,14 +273,16 @@ for (const id of ["zin", "zin2"]) $("#" + id).onclick = () => zoomAt(W / 2, H / 
 for (const id of ["zout", "zout2"]) $("#" + id).onclick = () => zoomAt(W / 2, H / 2, 1 / 1.5);
 $("#zhome").onclick = () => { state.sel = null; fit(); showDetail(); writeHash(); };
 $("#close").onclick = () => { state.sel = null; showDetail(); dirty = true; writeHash(); };
+const sheetSet = (o) => { $("#right").classList.toggle("open", o); document.body.classList.toggle("sheet-open", o); $("#grab").setAttribute("aria-expanded", String(o)); };
+$("#grab").onclick = () => sheetSet(!$("#right").classList.contains("open"));
 const menuSet = (o) => { document.body.classList.toggle("menu-open", o); $("#menu").setAttribute("aria-expanded", String(o)); };
 $("#menu").onclick = () => menuSet(!document.body.classList.contains("menu-open")); $("#lclose").onclick = () => menuSet(false);
 $("#lang").onclick = () => { lang = lang === "pl" ? "en" : "pl"; try { localStorage.setItem("lang", lang); } catch (e) {} applyLang(); };
 
 function select(h, focus) {
-  menuSet(false);
+  menuSet(false); sheetSet(false);
   state.sel = h; dirty = true; showDetail(); writeHash();
-  if (h && focus) { const o = h.o; const tx = o.x ?? o.label?.[0], ty = o.y ?? o.label?.[1]; const s = h.t === "district" ? Math.max(state.s, 0.07) : Math.max(state.s, 0.14); state.s = s; state.ox = (W - 380) / 2 + 20 - tx * s; state.oy = H / 2 - ty * s; }
+  if (h && focus) { const o = h.o; const tx = o.x ?? o.label?.[0], ty = o.y ?? o.label?.[1]; const s = h.t === "district" ? Math.max(state.s, 0.07) : Math.max(state.s, 0.14); state.s = s; if (W <= 620) { state.ox = W / 2 - tx * s; state.oy = H * 0.36 - ty * s; } else { state.ox = (W - 380) / 2 + 20 - tx * s; state.oy = H / 2 - ty * s; } }
 }
 const keyOf = (h) => (h ? ({ district: "d", landmark: "l", place: "p", bridge: "b", metro: "m" }[h.t]) + "=" + encodeURIComponent(h.o.id || h.o.name) : "");
 function writeHash() { history.replaceState(null, "", keyOf(state.sel) ? "#" + keyOf(state.sel) : location.pathname); }
