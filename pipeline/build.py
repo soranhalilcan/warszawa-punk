@@ -141,14 +141,14 @@ def build():
 
     # --- places
     places = []
-    seen = set()
+    seen_pts = []
     for e in d["places"]:
         pt = (e["lon"], e["lat"])
         x = which(pt)
         nm = e["tags"]["name"]
-        if not x or (nm, x["name"]) in seen:
+        if not x or any(n == nm and geo.hav_m(pt, q) < 60 for n, q in seen_pts):
             continue
-        seen.add((nm, x["name"]))
+        seen_pts.append((nm, pt))
         npark = [dd for c, a in park_pts for dd in [geo.hav_m(pt, c)]]
         nm_metro = min((geo.hav_m(pt, q) for q in metro_pts), default=None)
         px, py = proj(pt)

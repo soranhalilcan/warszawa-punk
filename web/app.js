@@ -130,14 +130,15 @@ function draw() {
   ctx.stroke();
   // districts fill
   const rng = lensRange(), f = LENS[state.lens];
+  const fade = Math.max(0.28, Math.min(1, 1 - 0.72 * (Math.log(s / 0.06) / Math.log(0.4 / 0.06))));
   for (const d of M.districts) {
     let fill = TINT[d.tint || 0];
-    if (rng) { const t = (f(d) - rng[0]) / (rng[1] - rng[0] || 1); const c = ramp(t); fill = `rgba(${c[0]},${c[1]},${c[2]},${0.62 + 0.28 * t})`; }
+    if (rng) { const t = (f(d) - rng[0]) / (rng[1] - rng[0] || 1); const c = ramp(t); fill = `rgba(${c[0]},${c[1]},${c[2]},${(0.62 + 0.28 * t) * fade})`; }
     ctx.fillStyle = fill; ctx.fill(d.path, "evenodd");
     if (state.hover === d || (state.sel && state.sel.o === d)) { ctx.fillStyle = "rgba(255,212,0,.22)"; ctx.fill(d.path, "evenodd"); }
   }
   ctx.save(); ctx.clip(P.city, "evenodd");
-  if (state.layers.built) { ctx.fillStyle = "rgba(235,215,255,.17)"; ctx.fill(P.built, "evenodd"); }
+  if (state.layers.built) { if (s > 0.15) { ctx.fillStyle = "rgba(8,6,24,.5)"; ctx.fill(P.built, "evenodd"); ctx.strokeStyle = "rgba(5,6,11,.9)"; ctx.lineWidth = 1.2 / s; ctx.stroke(P.built); } else { ctx.fillStyle = "rgba(235,215,255,.17)"; ctx.fill(P.built, "evenodd"); } }
   if (state.layers.parks) { ctx.fillStyle = "rgba(40,255,150,.42)"; ctx.fill(P.parks, "evenodd"); ctx.strokeStyle = "rgba(120,255,190,.7)"; ctx.lineWidth = 0.8 / s; ctx.stroke(P.parks); }
   if (state.layers.water) {
     ctx.fillStyle = "rgba(40,170,255,.85)"; ctx.fill(P.water, "evenodd"); ctx.strokeStyle = "rgba(160,235,255,1)"; ctx.lineWidth = 1 / s; ctx.stroke(P.water);
